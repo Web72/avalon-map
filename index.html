@@ -3,234 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avalon Portal Explorer - Albion Online</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Portal & Assault | Albion Online Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .gold-glow { box-shadow: 0 0 20px rgba(245, 158, 11, 0.15); }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.5); border-radius: 4px; }
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050507;
+            color: #d1d5db;
+        }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-mono-custom { font-family: 'JetBrains Mono', monospace; }
+        
+        /* UI Tactique Professionnelle */
+        .panel-bg { background-color: #0e0e12; border: 1px solid #1f1f26; }
+        .interactive-card {
+            background-color: #0e0e12;
+            border: 1px solid #1f1f26;
+            transition: all 0.2s ease;
+        }
+        .interactive-card:hover {
+            border-color: #d4af37;
+            background-color: #131318;
+            box-shadow: inset 2px 0 0 0 #d4af37;
+        }
+        .interactive-card.tier-8:hover {
+            border-color: #ef4444;
+            box-shadow: inset 2px 0 0 0 #ef4444;
+        }
+        
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #050507; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 0px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+        /* Animation d'alerte subtile */
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .alert-dot {
+            width: 8px; height: 8px; background-color: #ef4444; border-radius: 50%;
+            animation: pulse-red 2s infinite;
+        }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans custom-scrollbar">
+<body class="antialiased selection:bg-[#d4af37]/30 selection:text-white">
 
-    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md sticky top-0 z-50 py-4 px-6">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg shadow-amber-500/20">A</div>
+    <header class="bg-[#0a0a0d] border-b border-[#1f1f26] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-8 h-8 bg-[#d4af37] text-[#050507] flex items-center justify-center font-cinzel font-bold text-lg">P&A</div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-wide text-amber-400">Avalon Portal Explorer</h1>
-                    <p class="text-xs text-slate-400">Recherchez instantanément les caractéristiques fixes de chaque map</p>
+                    <h1 class="font-cinzel text-lg font-bold text-white tracking-wider">PORTAL & ASSAULT</h1>
+                    <div class="text-[9px] uppercase tracking-[0.2em] text-gray-500 font-mono-custom mt-0.5">Réseau d'Intelligence Avalonien</div>
                 </div>
             </div>
-            
-            <div class="relative w-full md:w-80">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 text-sm">🔍</div>
-                <input 
-                    type="text" 
-                    id="searchBar" 
-                    placeholder="Entrez le nom de la map... (ex: Cases)" 
-                    class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all shadow-inner"
-                >
+            <div class="hidden sm:flex items-center gap-6">
+                <div class="flex items-center gap-2 text-xs font-mono-custom text-gray-400">
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Base de données connectée
+                </div>
             </div>
         </div>
     </header>
 
     <main class="max-w-7xl mx-auto px-6 py-8">
         
-        <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 mb-8 flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center">
-            <div>
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Filtrer par Tier :</span>
-                <div class="flex flex-wrap gap-2" id="tierFilters">
-                    <button data-tier="all" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 border border-amber-500 transition-all cursor-pointer">Tous</button>
-                    <button data-tier="4" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all cursor-pointer">T4</button>
-                    <button data-tier="6" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all cursor-pointer">T6</button>
-                    <button data-tier="7" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all cursor-pointer">T7</button>
-                    <button data-tier="8" class="tier-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all cursor-pointer">T8</button>
+        <div class="mb-8 border border-[#3b1313] bg-gradient-to-r from-[#170a0a] to-[#0a0a0d] p-1 flex flex-col md:flex-row items-center justify-between rounded-sm">
+            <div class="p-5 flex-1 w-full">
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="alert-dot"></div>
+                    <span class="text-[10px] uppercase font-mono-custom tracking-widest text-red-500 font-bold">Signal d'Interception Actif</span>
                 </div>
+                <h2 class="text-xl font-cinzel font-bold text-gray-100 mt-2">Assauts des Bandits (Factions)</h2>
+                <p class="text-sm text-gray-400 mt-1 max-w-2xl">
+                    Sécurisez vos positions en Zone Rouge. Rejoignez l'unité de commandement Portal & Assault pour recevoir les <strong>pings instantanés et précis</strong> des assauts de bandits en direct.
+                </p>
             </div>
-
-            <div>
-                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Contient le coffre :</span>
-                <div class="flex flex-wrap gap-2" id="chestFilters">
-                    <button data-chest="all" class="chest-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 border border-amber-500 transition-all cursor-pointer">Tous</button>
-                    <button data-chest="GREEN" class="chest-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-emerald-500/50 transition-all cursor-pointer">🟢 Solo (Vert)</button>
-                    <button data-chest="BLUE" class="chest-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-blue-500/50 transition-all cursor-pointer">🔵 Groupe (Bleu)</button>
-                    <button data-chest="GOLD" class="chest-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500/50 transition-all cursor-pointer">🟡 Raid (Gold)</button>
-                </div>
-            </div>
-
-            <div class="text-right self-end lg:self-center">
-                <span class="text-xs text-slate-500 block">Maps trouvées</span>
-                <span id="mapCounter" class="text-2xl font-bold text-amber-400">0</span>
+            <div class="p-5 w-full md:w-auto flex-shrink-0 border-t md:border-t-0 md:border-l border-[#3b1313]">
+                <a href="https://discord.gg/StbxkwJRS7" target="_blank" class="flex items-center justify-center w-full md:w-auto gap-3 px-6 py-3 bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold rounded-sm transition-all shadow-[0_0_20px_rgba(88,101,242,0.15)] hover:shadow-[0_0_25px_rgba(88,101,242,0.3)]">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 127.14 96.36"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.72-10.93,68.6,68.6,0,0,1-10.64-5.12c.91-.67,1.81-1.37,2.67-2.1a75.22,75.22,0,0,0,92.82,0c.86.73,1.76,1.43,2.67,2.1a68.86,68.86,0,0,1-10.64,5.12,74.74,74.74,0,0,0,6.72,10.93,105.73,105.73,0,0,0,31.05-18.83C129.87,50.2,123.75,27.34,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.83,46,53.83,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.07,46,96.07,53,91,65.69,84.69,65.69Z"/></svg>
+                    <span>Rejoindre le serveur</span>
+                </a>
             </div>
         </div>
 
-        <div id="mapsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="col-span-full text-center py-20 text-slate-400">
-                <div class="animate-spin inline-block w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full mb-4"></div>
-                <p>Chargement des routes d'Avalon...</p>
+        <div class="panel-bg rounded-sm p-4 mb-6 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6">
+            
+            <div class="relative w-full xl:w-96">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <input type="text" id="searchBar" placeholder="Identifiant de la carte (ex: Casos)..." class="w-full bg-[#050507] border border-[#1f1f26] text-gray-200 text-sm pl-10 pr-4 py-2.5 rounded-sm focus:outline-none focus:border-[#d4af37] transition-colors font-mono-custom">
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-6 w-full xl:w-auto">
+                <div class="flex items-center gap-3">
+                    <span class="text-[10px] text-gray-500 uppercase tracking-widest font-mono-custom">Niveau</span>
+                    <div class="flex bg-[#050507] border border-[#1f1f26] p-1 rounded-sm" id="tierFilters">
+                        <button data-tier="all" class="tier-btn bg-[#27272a] text-white px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">TOUT</button>
+                        <button data-tier="4" class="tier-btn text-gray-400 hover:text-white px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">T4</button>
+                        <button data-tier="6" class="tier-btn text-gray-400 hover:text-white px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">T6</button>
+                        <button data-tier="7" class="tier-btn text-gray-400 hover:text-white px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">T7</button>
+                        <button data-tier="8" class="tier-btn text-gray-400 hover:text-white px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">T8</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="text-[10px] text-gray-500 uppercase tracking-widest font-mono-custom">Obj.</span>
+                    <div class="flex bg-[#050507] border border-[#1f1f26] p-1 rounded-sm" id="chestFilters">
+                        <button data-chest="all" class="chest-btn bg-[#27272a] text-white px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">TOUT</button>
+                        <button data-chest="GREEN" class="chest-btn text-green-500 hover:bg-green-500/10 px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">SOLO</button>
+                        <button data-chest="BLUE" class="chest-btn text-blue-500 hover:bg-blue-500/10 px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">GROUPE</button>
+                        <button data-chest="GOLD" class="chest-btn text-yellow-500 hover:bg-yellow-500/10 px-3 py-1.5 text-xs rounded-sm transition-colors cursor-pointer">RAID</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-right w-full xl:w-auto border-t xl:border-t-0 border-[#1f1f26] pt-4 xl:pt-0">
+                <span class="text-[10px] uppercase font-mono-custom text-gray-500 block">Occurrences</span>
+                <span id="mapCounter" class="text-xl font-cinzel font-bold text-[#d4af37]">0</span>
             </div>
         </div>
 
-        <div id="noResult" class="hidden text-center py-20 border border-dashed border-slate-800 rounded-2xl bg-slate-900/10">
-            <p class="text-slate-400 text-lg font-medium">Aucune map ne correspond à vos critères de recherche.</p>
-            <p class="text-xs text-slate-600 mt-1">Essayez d'effacer vos filtres ou de modifier votre texte.</p>
+        <div id="mapsGrid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div class="col-span-full py-20 text-center font-mono-custom text-xs text-gray-500">
+                Initialisation des systèmes de données...
+            </div>
+        </div>
+        <div id="noResult" class="hidden text-center py-24 panel-bg text-gray-500 font-mono-custom text-sm">
+            [ Erreur ] : Aucune carte ne correspond aux critères définis.
         </div>
     </main>
 
-    <script>
-        let allMaps = [];
-        let currentTierFilter = "all";
-        let currentChestFilter = "all";
-
-        // Dictionnaires de traduction pour un rendu propre en français
-        const resourceLabels = { 'WOOD': '🌲 Bois', 'ORE': '⛏️ Minerai', 'HIDE': '🐆 Peau', 'FIBER': '🌾 Fibre', 'STONE': '🪨 Pierre' };
-        const chestLabels = {
-            'GREEN': { name: 'Solo (Vert)', css: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
-            'BLUE': { name: 'Groupe (Bleu)', css: 'bg-blue-500/10 text-blue-400 border-blue-500/20' },
-            'GOLD': { name: 'Raid (Gold)', css: 'bg-amber-500/10 text-amber-400 border-amber-500/20 font-bold animate-pulse' }
-        };
-        const dungeonLabels = { 'DUNGEON_SOLO': '🟢 Donjon Solo', 'DUNGEON_GROUP': '🔵 Donjon Groupe' };
-
-        // 1. Charger le fichier JSON automatiquement
-        async function loadAvalonData() {
-            try {
-                const response = await fetch('./maps.json');
-                if (!response.ok) throw new Error("Fichier introuvable");
-                const data = await response.json();
-                allMaps = data.maps;
-                
-                // Lancer l'affichage initial
-                applyFilters();
-            } catch (error) {
-                document.getElementById('mapsGrid').innerHTML = `
-                    <div class="col-span-full bg-red-950/20 border border-red-900/50 rounded-2xl p-8 text-center">
-                        <span class="text-3xl block mb-2">⚠️</span>
-                        <h3 class="text-red-400 font-bold text-lg">Erreur de liaison de base de données</h3>
-                        <p class="text-slate-400 text-sm mt-2 max-w-md mx-auto">
-                            Le site n'arrive pas à lire le fichier <code class="bg-slate-950 px-1.5 py-0.5 rounded text-amber-400">maps.json</code>. 
-                            Assurez-vous qu'il est placé exactement dans le même dossier que ce fichier HTML.
-                        </p>
-                    </div>
-                `;
-            }
-        }
-
-        // 2. Générer les cartes HTML
-        function renderMaps(maps) {
-            const grid = document.getElementById('mapsGrid');
-            const noResult = document.getElementById('noResult');
-            const counter = document.getElementById('mapCounter');
+    <div id="mapModal" class="fixed inset-0 bg-[#050507]/90 backdrop-blur-sm z-50 items-center justify-center p-4 hidden" onclick="if(event.target === this) closeModal()">
+        <div class="bg-[#0e0e12] border border-[#1f1f26] w-full max-w-4xl max-h-[90vh] overflow-y-auto flex flex-col md:flex-row shadow-2xl relative">
             
-            grid.innerHTML = "";
-            counter.innerText = maps.length;
+            <button onclick="closeModal()" class="absolute top-0 right-0 w-12 h-12 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white flex items-center justify-center transition-colors z-10 cursor-pointer border-b border-l border-[#1f1f26]">✕</button>
 
-            if (maps.length === 0) {
-                noResult.classList.remove('hidden');
-                return;
-            }
-            noResult.classList.add('hidden');
+            <div class="w-full md:w-1/2 bg-[#050507] p-8 flex items-center justify-center border-b md:border-b-0 md:border-r border-[#1f1f26] relative">
+                <div class="absolute top-3 left-4 text-[9px] text-gray-600 font-mono-custom uppercase">// Vue Satellite</div>
+                <img id="modalImg" src="" alt="Minimap" class="w-full h-auto object-contain drop-shadow-[0_0_15px_rgba(0,0,0,0.8)]" onerror="this.src='https://placehold.co/400x400/050507/1f1f26?text=NON+REPERTORIÉ'">
+            </div>
 
-            maps.forEach(map => {
-                // Détection type de map selon le format du nom (Hideout si double tiret)
-                const isHideout = map.name.includes('--') || map.name.toLowerCase().includes('rest');
-                const mapType = isHideout ? "Hideout / Rest Zone" : "Standard Route";
-                const borderStyle = map.tier === 8 ? 'border-amber-500/40 gold-glow' : 'border-slate-800/80';
-
-                // Rendu des coffres
-                const chestHTML = map.chests && map.chests.length > 0 
-                    ? map.chests.map(c => `<span class="px-2 py-1 rounded-md border text-xs flex items-center justify-between ${chestLabels[c.type]?.css || 'bg-slate-800'}"><span>${chestLabels[c.type]?.name || c.type}</span><span class="ml-1.5 opacity-60 font-mono">x${c.count}</span></span>`).join('')
-                    : `<span class="text-xs text-slate-600 italic">Aucun coffre fixe</span>`;
-
-                // Rendu des ressources
-                const resourceHTML = map.resources && map.resources.length > 0
-                    ? map.resources.map(r => `<span class="text-xs bg-slate-950/60 border border-slate-800/50 px-2 py-1 rounded text-slate-300">${resourceLabels[r.type] || r.type} <span class="text-slate-500 text-[10px]">(${r.size})</span></span>`).join('')
-                    : `<span class="text-xs text-slate-600 italic">Aucune ressource</span>`;
-
-                // Rendu des donjons
-                const dungeonHTML = map.dungeons && map.dungeons.length > 0
-                    ? `<div class="border-t border-slate-800/60 pt-2.5"><span class="text-[11px] text-slate-500 block mb-1">Donjons statiques :</span><div class="flex flex-wrap gap-1 text-xs text-slate-400">${map.dungeons.map(d => `<span class="bg-slate-950 px-2 py-0.5 rounded border border-slate-800">${dungeonLabels[d.type] || d.type} (x${d.count})</span>`).join('')}</div></div>`
-                    : '';
-
-                const card = `
-                    <div class="bg-slate-900/50 border ${borderStyle} rounded-2xl p-5 hover:border-slate-700 hover:bg-slate-900/80 transition-all flex flex-col justify-between gap-4 shadow-sm group">
+            <div class="w-full md:w-1/2 flex flex-col">
+                <div class="p-8 flex-1">
+                    <div class="flex items-end justify-between mb-6 border-b border-[#1f1f26] pb-4">
                         <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[10px] font-bold uppercase tracking-wider ${isHideout ? 'text-purple-400' : 'text-slate-500'}">${mapType}</span>
-                                <span class="bg-slate-950 text-amber-400 border border-slate-800 font-bold px-2 py-0.5 rounded-md text-xs group-hover:border-amber-500/30 transition-all">Tier ${map.tier}</span>
-                            </div>
-                            <h2 class="text-base font-bold text-slate-100 tracking-wide">${map.name}</h2>
-                        </div>
-
-                        <div class="space-y-3.5">
-                            <div>
-                                <span class="text-[11px] text-slate-500 block mb-1.5">Coffres de la zone :</span>
-                                <div class="grid grid-cols-2 gap-1.5">${chestHTML}</div>
-                            </div>
-                            
-                            <div class="border-t border-slate-800/60 pt-2.5">
-                                <span class="text-[11px] text-slate-500 block mb-1.5">Ressources disponibles :</span>
-                                <div class="flex flex-wrap gap-1.5">${resourceHTML}</div>
-                            </div>
-
-                            ${dungeonHTML}
-                        </div>
-                    </div>
-                `;
-                grid.innerHTML += card;
-            });
-        }
-
-        // 3. Logique de filtrage croisé (Recherche + Tier + Coffre)
-        function applyFilters() {
-            const searchString = document.getElementById('searchBar').value.toLowerCase().trim();
-
-            const filtered = allMaps.filter(map => {
-                const matchesSearch = map.name.toLowerCase().includes(searchString);
-                const matchesTier = currentTierFilter === "all" || map.tier.toString() === currentTierFilter;
-                
-                let matchesChest = currentChestFilter === "all";
-                if (!matchesChest && map.chests) {
-                    matchesChest = map.chests.some(c => c.type === currentChestFilter);
-                }
-
-                return matchesSearch && matchesTier && matchesChest;
-            });
-
-            renderMaps(filtered);
-        }
-
-        // 4. Gestion visuelle des boutons de filtres
-        function updateButtonVisuals(containerId, activeButton) {
-            const buttons = document.querySelectorAll(`#${containerId} button`);
-            buttons.forEach(btn => {
-                btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-slate-500 transition-all cursor-pointer";
-            });
-            activeButton.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 border border-amber-500 transition-all cursor-pointer";
-        }
-
-        // Configuration des événements d'écoute
-        document.getElementById('searchBar').addEventListener('input', applyFilters);
-
-        document.getElementById('tierFilters').addEventListener('click', (e) => {
-            const btn = e.target.closest('button');
-            if (!btn) return;
-            currentTierFilter = btn.dataset.tier;
-            updateButtonVisuals('tierFilters', btn);
-            applyFilters();
-        });
-
-        document.getElementById('chestFilters').addEventListener('click', (e) => {
-            const btn = e.target.closest('button');
-            if (!btn) return;
-            currentChestFilter = btn.dataset.chest;
-            updateButtonVisuals('chestFilters', btn);
-            applyFilters();
-        });
-
-        // Démarrage automatique
-        loadAvalonData();
-    </script>
-</body>
-</html>
+                            <span id="modalType" class="text-[10px] text-gray-500 font-mono-custom uppercase tracking-widest block mb-1"></span>
+                            <h2 id="modalName" class="font-cinzel text-2xl font-bold text-gray-10
